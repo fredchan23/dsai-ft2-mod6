@@ -8,16 +8,16 @@ import os
 from groq import Groq
 import sqlite3
 import datetime
+from dotenv import load_dotenv
 
-#from dotenv import load_dotenv
-#if os.path.exists('.env'):
-#    load_dotenv()
+if os.path.exists('.env'):
+    load_dotenv()
 
-# for AWS, do not run this because not using .env
-#os.environ["GROQ_API_KEY"] = ""
-#os.environ["GROQ_API_KEY"] = os.environ.get('GROQ_API_KEY')
-
-client = Groq()
+def get_groq_client():
+    api_key = os.getenv("GROQ_API_KEY")
+    if not api_key:
+        raise RuntimeError("GROQ_API_KEY is missing. Set it in .env or environment variables.")
+    return Groq(api_key=api_key)
 
 app = Flask(__name__)
 
@@ -60,6 +60,7 @@ def llama():
 @app.route("/llama_result",methods=["GET","POST"])
 def llama_result():
     q = request.form.get("q")
+    client = get_groq_client()
     r = client.chat.completions.create(
     model="llama-3.1-8b-instant",
     messages=[
